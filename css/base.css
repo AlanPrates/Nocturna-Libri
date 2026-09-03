@@ -1,0 +1,50 @@
+/* ==========================================================================
+   RESET & VARIÁVEIS DE ESTILO
+   Cores quentes, tons de carvalho, mogno, papel creme, âmbar e sombras
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --desk-dark: #120905;
+  --desk-wood: #22120b;
+  --desk-wood-highlight: #3b2014;
+  --desk-grain: rgba(0, 0, 0, 0.15);
+  --lamp-glow: rgba(255, 215, 140, 0.22);
+  --lamp-faint: rgba(255, 200, 110, 0.05);
+
+  --paper-cream: #faf6ee;
+  --paper-cream-dark: #f0e7d5;
+  --paper-spine-shadow: rgba(45, 25, 10, 0.35);
+  --paper-edge-shadow: rgba(25, 12, 5, 0.25);
+  --book-edge: #d8cbb5;
+  --leather-cover: #3a1d13;
+  --gold-accent: #cfa863;
+  --gold-hover: #e5be7a;
+
+  --ui-bg: rgba(25, 15, 10, 0.88);
+  --ui-border: rgba(207, 168, 99, 0.25);
+  --ui-text: #f0e6d2;
+  --ui-text-dim: #a69580;
+  --ui-hover: rgba(207, 168, 99, 0.18);
+
+  --book-radius: 6px;
+  --page-turn-duration: 650ms;
+  --page-turn-ease: cubic-bezier(0.645, 0.045, 0.355, 1.0);
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Georgia", "Times New Roman", serif;
+  color: var(--ui-text);
+  background-color: var(--desk-dark);
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}

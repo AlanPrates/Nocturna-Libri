@@ -1,0 +1,14 @@
+/* ==========================================================================
+   MODO FOCO
+   ========================================================================== */
+body.focus-mode .desk-background {
+  filter: brightness(0.4) saturate(0.8);
+}
+
+body.focus-mode .desk-ambience {
+  opacity: 0.2;
+}
+
+body.focus-mode .control-bar-wrapper:not(:hover) {
+  opacity: 0.15;
+}

@@ -1,0 +1,48 @@
+/* ==========================================================================
+   RESPONSIVO (TELA PEQUENA)
+   ========================================================================== */
+@media (max-width: 820px) {
+  .desk-ambience {
+    display: none;
+  }
+
+  .left-page {
+    display: none !important;
+  }
+
+  .book-spine {
+    display: none !important;
+  }
+
+  .book-ribbon {
+    display: none !important;
+  }
+
+  .page-sheet.right-page {
+    border-radius: var(--book-radius);
+  }
+
+  .brand-title {
+    font-size: 1.85rem;
+  }
+
+  .control-bar {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ctrl-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .page-counter-badge {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+  }
+}

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   TELA INICIAL: ESCOLHA DO LIVRO / PDF
+   ========================================================================== */
+.welcome-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 24px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.welcome-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+.welcome-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.brand-title {
+  font-size: 2.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f7eedb;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 0 20px rgba(207, 168, 99, 0.35);
+  font-family: "Georgia", serif;
+  font-weight: 400;
+}
+
+.brand-subtitle {
+  font-size: 1.05rem;
+  color: var(--gold-accent);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top: 6px;
+  font-weight: 300;
+  opacity: 0.9;
+}
+
+.book-drop-zone {
+  width: 100%;
+  max-width: 490px;
+  background: linear-gradient(145deg, #2d160e 0%, #1c0e09 100%);
+  border: 1px solid rgba(207, 168, 99, 0.4);
+  border-radius: 12px;
+  padding: 38px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    0 20px 45px rgba(0,0,0,0.7),
+    0 4px 12px rgba(0,0,0,0.5),
+    inset 0 1px 1px rgba(255,255,255,0.1),
+    inset 0 0 20px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.book-drop-zone::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(207, 168, 99, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  transition: border-color 0.3s;
+}
+
+.book-drop-zone:hover, .book-drop-zone.dragover {
+  transform: translateY(-4px);
+  border-color: var(--gold-hover);
+  box-shadow:
+    0 26px 55px rgba(0,0,0,0.8),
+    0 0 28px rgba(207, 168, 99, 0.3);
+}
+
+.book-drop-zone.dragover::before {
+  border-color: var(--gold-hover);
+}
+
+.drop-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(207, 168, 99, 0.2) 0%, rgba(207, 168, 99, 0.04) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  border: 1px solid rgba(207, 168, 99, 0.3);
+  color: var(--gold-accent);
+}
+
+.drop-prompt {
+  font-size: 1.25rem;
+  font-family: "Georgia", serif;
+  color: #faf0df;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.drop-subtext {
+  font-size: 0.92rem;
+  color: var(--ui-text-dim);
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+
+.btn-open-pdf {
+  background: linear-gradient(180deg, #cfa863 0%, #ab823e 100%);
+  color: #170c06;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+  transition: all 0.2s;
+}
+
+.btn-open-pdf:hover {
+  background: linear-gradient(180deg, #e5be7a 0%, #c1964f 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(207, 168, 99, 0.35);
+}
+
+.btn-open-pdf:active {
+  transform: translateY(1px);
+}
+
+.demo-btn-wrap {
+  margin-top: 16px;
+}
+
+.btn-demo {
+  background: transparent;
+  border: 1px solid rgba(207, 168, 99, 0.35);
+  color: var(--gold-accent);
+  padding: 7px 18px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-demo:hover {
+  background: rgba(207, 168, 99, 0.15);
+  border-color: var(--gold-accent);
+  color: #fff;
+}
+
+.privacy-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 0.82rem;
+  color: #928371;
+}
+
+.privacy-badge svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+#file-input {
+  display: none;
+}

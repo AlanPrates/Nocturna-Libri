@@ -1,0 +1,146 @@
+/* ==========================================================================
+   ESCRIVANINHA DE MADEIRA E ILUMINAÇÃO DE LEITURA (CSS PURO)
+   ========================================================================== */
+.desk-background {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, var(--lamp-glow) 0%, var(--lamp-faint) 50%, transparent 85%),
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(5, 2, 1, 0.75) 100%),
+    repeating-linear-gradient(
+      90deg,
+      var(--desk-wood) 0px,
+      var(--desk-wood-highlight) 3px,
+      var(--desk-wood) 6px,
+      var(--desk-wood) 120px,
+      rgba(10, 5, 2, 0.6) 121px,
+      rgba(10, 5, 2, 0.6) 123px,
+      var(--desk-wood) 124px
+    );
+  z-index: 1;
+  pointer-events: none;
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+
+/* Ambientação aconchegante em CSS puro */
+.desk-ambience {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.coffee-cup-container {
+  position: absolute;
+  top: 32px;
+  right: 48px;
+  width: 86px;
+  height: 86px;
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+
+.coffee-saucer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5a4639, #291d17 70%, #150d09 100%);
+  box-shadow: 6px 10px 24px rgba(0,0,0,0.65), 1px 2px 4px rgba(0,0,0,0.5);
+}
+
+.coffee-cup {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #463428, #1c130d);
+  border: 3px solid #6b5546;
+  box-shadow: inset 2px 3px 6px rgba(0,0,0,0.8), 2px 3px 6px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coffee-liquid {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #2e1708, #110702 85%);
+  box-shadow: inset 1px 2px 4px rgba(0,0,0,0.9);
+  position: relative;
+}
+
+.coffee-liquid::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 230, 190, 0.12);
+  transform: rotate(-25deg);
+}
+
+.coffee-steam {
+  position: absolute;
+  top: 6px;
+  left: 20px;
+  width: 8px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 240, 210, 0.08);
+  filter: blur(4px);
+  animation: steamAnim 4s infinite ease-in-out;
+}
+
+@keyframes steamAnim {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0; }
+  50% { transform: translateY(-16px) scaleY(1.4); opacity: 0.5; }
+}
+
+.desk-pencil {
+  position: absolute;
+  bottom: 60px;
+  right: 70px;
+  width: 140px;
+  height: 8px;
+  background: linear-gradient(180deg, #c79248 0%, #9e6f2c 60%, #684515 100%);
+  border-radius: 2px;
+  transform: rotate(-18deg);
+  box-shadow: 4px 6px 12px rgba(0,0,0,0.55);
+}
+
+.desk-pencil::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 4px 12px 4px 0;
+  border-color: transparent #dec39a transparent transparent;
+}
+
+.desk-pencil::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 14px;
+  height: 8px;
+  background: #c55a5a;
+  border-radius: 0 2px 2px 0;
+}
+
+.desk-lamp-rim {
+  position: absolute;
+  top: -120px;
+  left: -80px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 235, 180, 0.15) 0%, rgba(255, 210, 140, 0.05) 45%, transparent 70%);
+  pointer-events: none;
+}
