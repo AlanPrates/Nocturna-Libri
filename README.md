@@ -50,7 +50,7 @@ Nocturna-Libri/
 │   │   ├── spread-math.js        # Spreads, dimensões, normalização e busca
 │   │   ├── study-logic.js        # SM-2, Markdown seguro, citações e exportações
 │   │   └── collab-logic.js       # Schema .nocturna.json, merge e deep links
-│   ├── fingerprint.js            # Hash SHA-256 (com amostragem p/ arquivos > 20 MB)
+│   ├── doc-hash.js               # Hash SHA-256 (com amostragem p/ arquivos > 20 MB)
 │   ├── storage.js                # IndexedDB + backup + migração localStorage
 │   ├── core.js                   # Estado, eventos, DOM, modais e toasts
 │   ├── layers.js                 # textLayer, links seguros, grifos e área

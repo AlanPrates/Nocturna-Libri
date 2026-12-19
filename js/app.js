@@ -5,7 +5,7 @@
      2. js/logic/spread-math.js    -> Matemática de spreads, zoom e busca (UMD)
      3. js/logic/study-logic.js    -> SM-2, markdown seguro e exportações (UMD)
      4. js/logic/collab-logic.js   -> .nocturna.json, merge e deep links (UMD)
-     5. js/fingerprint.js          -> Fingerprint SHA-256
+     5. js/doc-hash.js             -> Hash SHA-256 do PDF
      6. js/storage.js              -> IndexedDB + backup + migração localStorage
      7. js/core.js                 -> Estado, eventos, DOM, modais e toasts
      8. js/layers.js               -> textLayer, links seguros, grifos e área

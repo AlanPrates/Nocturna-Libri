@@ -104,13 +104,37 @@
     });
   }
 
+  async function computeSafeDocHash(arrayBuffer) {
+    const fn = NL.computePdfHash || NL.computePdfFingerprint;
+    if (typeof fn === 'function') {
+      return await fn(arrayBuffer);
+    }
+    // Fallback embutido caso o módulo doc-hash.js esteja em cache antigo ou bloqueado
+    const bytes = new Uint8Array(arrayBuffer);
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return 'sha256_' + Array.from(new Uint8Array(digest)).map(function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      } catch (e) {}
+    }
+    let h = 0x811c9dc5;
+    const step = Math.max(1, Math.floor(bytes.length / 65536));
+    for (let i = 0; i < bytes.length; i += step) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193);
+    }
+    return 'f_' + bytes.byteLength.toString(16) + '_' + (h >>> 0).toString(16).padStart(8, '0');
+  }
+
   async function openArrayBufferDocument(arrayBuffer, meta) {
     await ensurePdfWorker();
     await cleanupCurrentDocument();
 
     const fileName = (meta && meta.title) || 'Documento.pdf';
     const fileSize = (meta && meta.fileSize) || arrayBuffer.byteLength;
-    const hash = (meta && meta.hash) || await NL.computePdfFingerprint(arrayBuffer);
+    const hash = (meta && meta.hash) || await computeSafeDocHash(arrayBuffer);
 
     state.isDemoBook = false;
     state.currentTitle = fileName;
