@@ -133,6 +133,7 @@
     progressFill: byId('progress-fill'),
     progressTooltip: byId('progress-tooltip'),
     labelPageCounter: byId('label-page-counter'),
+    labelPageCounterShort: byId('label-page-counter-short'),
     btnJumpDialog: byId('btn-jump-dialog'),
     quickJumpPopover: byId('quick-jump-popover'),
     inputJumpPage: byId('input-jump-page'),

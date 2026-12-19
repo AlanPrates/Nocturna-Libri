@@ -154,7 +154,7 @@ body.area-highlight-mode .textLayer {
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  padding: 28px 16px 110px;
+  padding: 28px 16px calc(108px + var(--safe-bottom));
   z-index: 12;
 }
 

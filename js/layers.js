@@ -280,11 +280,16 @@
     const pop = dom.selectionPopover;
     if (!pop) return;
     pop.classList.add('active');
-    const popW = pop.offsetWidth || 280;
-    const left = NLMath.clamp(bounds.left + bounds.width / 2 - popW / 2, 12, window.innerWidth - popW - 12);
-    const top = Math.max(12, bounds.top - 52);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
+    if (window.innerWidth > 640) {
+      const popW = pop.offsetWidth || 280;
+      const left = NLMath.clamp(bounds.left + bounds.width / 2 - popW / 2, 12, window.innerWidth - popW - 12);
+      const top = Math.max(12, bounds.top - 52);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    } else {
+      pop.style.removeProperty('left');
+      pop.style.removeProperty('top');
+    }
   }
 
   function setupSelectionPopover() {

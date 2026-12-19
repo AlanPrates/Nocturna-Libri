@@ -1,7 +1,7 @@
 /* ==========================================================================
    Nocturna Libri - Service Worker (cache offline do app shell)
    ========================================================================== */
-const CACHE_NAME = 'nocturna-libri-v2.0.0';
+const CACHE_NAME = 'nocturna-libri-v2.0.1';
 
 const APP_SHELL = [
   './',

@@ -325,7 +325,13 @@
     const total = state.totalPages;
     if (!total) return;
 
+    const spread = NLMath.getSpread(current, total, state.isDoublePage, state.separateCover);
     dom.labelPageCounter.textContent = NLMath.formatPageCounter(current, total, state.isDoublePage, state.separateCover);
+    if (dom.labelPageCounterShort) {
+      dom.labelPageCounterShort.textContent = (state.isDoublePage && spread.left >= 1 && spread.right >= 1)
+        ? spread.left + '–' + spread.right + '/' + total
+        : current + '/' + total;
+    }
     dom.inputJumpPage.value = current;
     dom.inputJumpPage.max = total;
 
@@ -334,7 +340,6 @@
     dom.btnPrev.disabled = current <= 1 || prevTarget === current;
     dom.btnNext.disabled = current >= total || nextTarget === current;
 
-    const spread = NLMath.getSpread(current, total, state.isDoublePage, state.separateCover);
     const highestShown = Math.max(spread.left || 0, spread.right || 0, current);
     const percent = Math.min(100, Math.round((highestShown / total) * 100));
     dom.progressFill.style.width = percent + '%';

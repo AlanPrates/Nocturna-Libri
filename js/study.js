@@ -903,6 +903,15 @@
         grid.className = 'tools-grid';
 
         const tools = [
+          { title: 'Buscar no Documento', desc: 'Pesquisar palavras e frases (Ctrl+F)', run: function () { close(); NL.openThumbnails('search'); } },
+          { title: 'Abrir Outro PDF', desc: 'Carregar outro livro ou pacote .nocturna.json', run: function () { close(); if (dom.btnOpenAnother) dom.btnOpenAnother.click(); } },
+          { title: 'Voltar à Biblioteca', desc: 'Ver estante recente e tags', run: function () { close(); NL.goToWelcomeHome(); } },
+          { title: 'Modo de Leitura', desc: 'Alternar Dupla / Única / Contínua (' + state.viewMode + ')', run: function () { close(); NL.cycleViewMode(); } },
+          { title: 'Aumentar Zoom (+)', desc: 'Atual: ' + Math.round(state.zoom * 100) + '%', run: function () { NL.zoomIn(); } },
+          { title: 'Diminuir Zoom (−)', desc: 'Atual: ' + Math.round(state.zoom * 100) + '%', run: function () { NL.zoomOut(); } },
+          { title: 'Ajustar à Tela (0)', desc: 'Resetar zoom e centralizar página', run: function () { close(); NL.zoomFit(); } },
+          { title: 'Girar Página +90°', desc: 'Atual: ' + state.rotation + '° (útil p/ scans)', run: function () { close(); NL.rotatePages(); } },
+          { title: 'Grifar Área (Retângulo)', desc: 'Marcar fórmulas, gráficos ou scans', run: function () { close(); NL.toggleAreaHighlightMode(); } },
           { title: 'Flashcards (SM-2)', desc: dueCount + ' para revisar · Exportar Anki (.tsv)', run: function () { openFlashcardReviewModal(); } },
           { title: 'Bloco de Notas Lateral', desc: 'Rascunho livre sincronizado com este livro', run: function () { close(); toggleScratchpad(); } },
           { title: 'Roteiro de Leitura', desc: 'Checklist de capítulos compartilhável', run: function () { openChecklistModal(); } },
