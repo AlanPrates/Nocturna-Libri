@@ -6,8 +6,9 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: 280px;
-  background: rgba(20, 11, 7, 0.94);
+  width: 318px;
+  max-width: 92vw;
+  background: rgba(20, 11, 7, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-right: 1px solid var(--ui-border);

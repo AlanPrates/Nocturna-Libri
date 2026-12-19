@@ -97,6 +97,22 @@
   cursor: pointer;
 }
 
+body.view-single .book-spine,
+body.view-single .book-ribbon,
+body.view-single .left-page {
+  display: none !important;
+}
+
+body.view-single .page-sheet.right-page {
+  border-radius: var(--book-radius);
+}
+
+.page-sheet .page-footer {
+  flex-shrink: 0;
+  z-index: 8;
+  background: inherit;
+}
+
 .page-sheet.left-page {
   border-radius: var(--book-radius) 0 0 var(--book-radius);
   box-shadow: inset -12px 0 18px -8px rgba(0,0,0,0.16);
@@ -114,11 +130,16 @@
 }
 
 .page-content-canvas {
-  width: 100%;
-  height: calc(100% - 30px);
+  max-width: 100%;
+  max-height: 100%;
   display: block;
   object-fit: contain;
   background: transparent;
+}
+
+.flipper-face .page-content-canvas {
+  width: 100%;
+  height: calc(100% - 30px);
 }
 
 .page-footer {

@@ -167,10 +167,13 @@
 .privacy-badge {
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 8px;
   margin-top: 24px;
+  max-width: 680px;
   font-size: 0.82rem;
-  color: #928371;
+  color: var(--ui-text-dim);
 }
 
 .privacy-badge svg {

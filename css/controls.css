@@ -22,19 +22,35 @@
 }
 
 .reading-progress-track {
+  position: relative;
   width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  overflow: hidden;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  overflow: visible;
   cursor: pointer;
 }
 
 .reading-progress-fill {
   height: 100%;
   width: 0%;
+  border-radius: 4px;
   background: linear-gradient(90deg, var(--gold-accent), #ffd88a);
   transition: width 0.2s ease;
+}
+
+.progress-tooltip {
+  position: absolute;
+  bottom: 12px;
+  transform: translateX(-50%);
+  background: #1a0e08;
+  border: 1px solid var(--gold-accent);
+  color: var(--gold-hover);
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .control-bar {
@@ -83,6 +99,21 @@
 .ctrl-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+.ctrl-btn.is-active {
+  background: rgba(216, 178, 109, 0.24);
+  color: var(--gold-hover);
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 109, 0.55);
+}
+
+.ctrl-zoom-badge {
+  width: auto;
+  padding: 0 8px;
+  border-radius: 16px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--gold-accent);
 }
 
 .ctrl-divider {
@@ -147,11 +178,12 @@
   color: #fff;
   font-size: 0.95rem;
   text-align: center;
-  outline: none;
 }
 
-.quick-jump-input:focus {
+.quick-jump-input:focus-visible {
   border-color: var(--gold-hover);
+  outline: 2px solid var(--gold-hover);
+  outline-offset: 1px;
 }
 
 .quick-jump-btn {

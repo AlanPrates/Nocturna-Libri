@@ -3,10 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nocturna Libri - Leitor de Livros & Documentos</title>
+  <meta name="description" content="Nocturna Libri - Leitor de livros e PDFs pensado para estudos pessoais e colaboração local-first com colegas. 100% privado e offline.">
+  <meta name="theme-color" content="#22120b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:;">
+  <title>Nocturna Libri — Leitor &amp; Caderno de Estudos</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-theme="cream">
 
   <div class="desk-background" id="desk-bg"></div>
 
@@ -25,48 +30,81 @@
 
   <div id="app">
 
-    <section class="welcome-screen" id="welcome-screen" aria-label="Tela Inicial de Leitura">
+    <!-- ==================== TELA INICIAL E BIBLIOTECA ==================== -->
+    <section class="welcome-screen" id="welcome-screen" aria-label="Tela Inicial e Biblioteca">
       <header class="welcome-header">
         <h1 class="brand-title">Nocturna Libri</h1>
-        <p class="brand-subtitle">Sua biblioteca particular</p>
+        <p class="brand-subtitle">Sua biblioteca &amp; caderno de estudos</p>
       </header>
 
-      <div class="book-drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Área para selecionar ou arrastar arquivo PDF">
-        <div class="drop-icon-wrap">
+      <div class="book-drop-zone" id="drop-zone">
+        <div class="drop-icon-wrap" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
         </div>
 
-        <h2 class="drop-prompt">Escolha um PDF e comece a leitura</h2>
-        <p class="drop-subtext">Arraste e solte o arquivo aqui<br>ou clique para explorar seus documentos</p>
+        <h2 class="drop-prompt">Escolha um PDF e comece a estudar</h2>
+        <p class="drop-subtext">Arraste e solte um PDF (ou pacote <code>.nocturna.json</code>)<br>ou clique no botão abaixo para explorar</p>
 
         <button class="btn-open-pdf" id="btn-browse" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
             <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
           </svg>
           Abrir PDF
         </button>
 
-        <div class="demo-btn-wrap">
-          <button class="btn-demo" id="btn-load-demo" type="button">
-            Folhear Livro de Demonstração
-          </button>
+        <div class="welcome-secondary-actions">
+          <button class="btn-demo" id="btn-load-demo" type="button">Livro de Demonstração</button>
+          <button class="btn-demo" id="btn-welcome-settings" type="button">Configurações</button>
+          <button class="btn-demo" id="btn-welcome-backup" type="button">Backup</button>
+          <button class="btn-demo" id="btn-welcome-restore" type="button">Restaurar</button>
         </div>
 
-        <input type="file" id="file-input" accept="application/pdf" aria-label="Selecionar arquivo PDF do computador">
+        <input type="file" id="file-input" accept="application/pdf,.pdf,.nocturna.json" aria-label="Selecionar arquivo PDF ou pacote de estudo">
+        <input type="file" id="pkg-file-input" accept=".json,.nocturna.json,application/json" hidden aria-label="Importar pacote de estudo de colega">
+        <input type="file" id="backup-file-input" accept=".json,application/json" hidden aria-label="Restaurar backup completo">
       </div>
 
+      <section class="library-section" id="library-section" hidden aria-label="Sua biblioteca recente">
+        <div class="library-header">
+          <h3 class="library-heading">Estante Recente</h3>
+          <div class="library-filters">
+            <input type="search" id="library-search" class="nl-input nl-input-sm" placeholder="Buscar livro ou matéria…">
+            <select id="library-filter-status" class="nl-select nl-select-sm" aria-label="Filtrar por status">
+              <option value="all">Todos</option>
+              <option value="reading">Lendo</option>
+              <option value="review">Para revisar</option>
+              <option value="done">Concluídos</option>
+            </select>
+          </div>
+        </div>
+        <div class="library-grid" id="library-grid"></div>
+        <p class="sidebar-empty" id="library-empty-hint" hidden>Nenhum livro corresponde ao filtro.</p>
+      </section>
+
       <div class="privacy-badge">
-        <svg viewBox="0 0 24 24">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
         </svg>
-        <span>Seu arquivo permanece neste dispositivo. Leitura 100% local e privada.</span>
+        <span>Local-first e privado: seus PDFs nunca saem deste dispositivo. Compartilhe apenas anotações em <code>.nocturna.json</code> quando quiser.</span>
       </div>
     </section>
 
+    <!-- ==================== PALCO DE LEITURA ==================== -->
     <main class="book-stage" id="book-stage" aria-label="Leitor de Livro">
+      <div class="reading-ruler" id="reading-ruler" aria-hidden="true"></div>
+      <div class="laser-pointer" id="laser-pointer" aria-hidden="true"></div>
+
+      <div class="scanned-banner" id="scanned-banner" hidden role="status">
+        <span>Este PDF parece escaneado (sem texto selecionável). Use o botão <strong>Grifar Área</strong> para destacar fórmulas ou trechos.</span>
+        <button type="button" class="btn-icon-xs" id="btn-scanned-dismiss" aria-label="Fechar aviso">×</button>
+      </div>
+
+      <div class="presenter-badge" id="presenter-badge" hidden></div>
+      <button type="button" class="pomodoro-mini" id="pomodoro-mini" hidden title="Clique para pausar ou retomar Pomodoro">Foco 25:00</button>
+
       <div class="book-viewport" id="book-viewport">
         <div class="book-wrapper" id="book-wrapper">
 
@@ -74,13 +112,23 @@
           <div class="book-ribbon" aria-hidden="true"></div>
 
           <article class="page-sheet left-page" id="page-left" title="Clique para voltar página" tabindex="0" role="button" aria-label="Página esquerda. Clique para voltar.">
-            <canvas class="page-content-canvas" id="canvas-left"></canvas>
+            <div class="page-content-wrap">
+              <canvas class="page-content-canvas" id="canvas-left"></canvas>
+              <div class="textLayer" id="text-layer-left"></div>
+              <div class="highlight-layer" id="highlight-layer-left"></div>
+              <div class="link-layer" id="link-layer-left"></div>
+            </div>
             <footer class="page-footer" id="footer-left">--</footer>
             <div class="edge-indicator left" aria-hidden="true">&#x2039;</div>
           </article>
 
           <article class="page-sheet right-page" id="page-right" title="Clique para avançar página" tabindex="0" role="button" aria-label="Página direita. Clique para avançar.">
-            <canvas class="page-content-canvas" id="canvas-right"></canvas>
+            <div class="page-content-wrap">
+              <canvas class="page-content-canvas" id="canvas-right"></canvas>
+              <div class="textLayer" id="text-layer-right"></div>
+              <div class="highlight-layer" id="highlight-layer-right"></div>
+              <div class="link-layer" id="link-layer-right"></div>
+            </div>
             <footer class="page-footer" id="footer-right">--</footer>
             <div class="edge-indicator right" aria-hidden="true">&#x203A;</div>
           </article>
@@ -100,54 +148,114 @@
 
         </div>
       </div>
+
+      <div class="continuous-container" id="continuous-container" aria-label="Modo de rolagem vertical contínua"></div>
     </main>
 
+    <!-- ==================== POPOVER DE SELEÇÃO DE TEXTO ==================== -->
+    <div class="selection-popover" id="selection-popover" role="toolbar" aria-label="Ações para texto selecionado">
+      <button type="button" class="sel-dot" data-action="hl" data-color="concept" title="Conceito (Amarelo)" style="--dot:#f4d35e" aria-label="Grifar como Conceito"></button>
+      <button type="button" class="sel-dot" data-action="hl" data-color="formula" title="Fórmula / Exemplo (Azul)" style="--dot:#63b3ed" aria-label="Grifar como Fórmula ou Exemplo"></button>
+      <button type="button" class="sel-dot" data-action="hl" data-color="doubt" title="Dúvida (Rosa)" style="--dot:#f687b3" aria-label="Grifar como Dúvida"></button>
+      <button type="button" class="sel-dot" data-action="hl" data-color="important" title="Importante / Prova (Vermelho)" style="--dot:#fc8181" aria-label="Grifar como Importante"></button>
+      <button type="button" class="sel-dot" data-action="hl" data-color="quote" title="Citação (Verde)" style="--dot:#68d391" aria-label="Grifar como Citação"></button>
+      <span class="sel-sep" aria-hidden="true"></span>
+      <button type="button" class="sel-action" data-action="note" title="Grifar e adicionar nota">Nota</button>
+      <button type="button" class="sel-action" data-action="card" title="Criar flashcard">Card</button>
+      <button type="button" class="sel-action" data-action="cite" title="Copiar citação com referência">Citar</button>
+      <button type="button" class="sel-action" data-action="link" title="Copiar link para colegas">Link</button>
+    </div>
+
+    <!-- ==================== BARRA DE CONTROLES ==================== -->
     <aside class="control-bar-wrapper hidden" id="control-bar-wrapper" aria-label="Controles de Leitura">
-      <div class="reading-progress-track" id="progress-track" title="Progresso da leitura">
+      <div class="reading-progress-track" id="progress-track" title="Clique para saltar na leitura">
         <div class="reading-progress-fill" id="progress-fill"></div>
+        <div class="progress-tooltip" id="progress-tooltip" hidden>Pág. 1</div>
       </div>
 
-      <nav class="control-bar" role="toolbar">
-        <button class="ctrl-btn" id="btn-thumbs" aria-label="Miniaturas das páginas" title="Painel de Miniaturas">
+      <nav class="control-bar" role="toolbar" aria-label="Ações de leitura">
+        <button class="ctrl-btn" id="btn-home" aria-label="Voltar à biblioteca" title="Biblioteca / Início">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </button>
+
+        <button class="ctrl-btn" id="btn-thumbs" aria-label="Painel lateral (miniaturas, sumário, busca e notas)" aria-expanded="false" title="Painel Lateral">
           <svg viewBox="0 0 24 24"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg>
         </button>
 
+        <button class="ctrl-btn" id="btn-search-toggle" aria-label="Buscar no documento" title="Buscar (Ctrl+F)">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+
         <div class="ctrl-divider"></div>
 
-        <button class="ctrl-btn" id="btn-prev" aria-label="Página anterior" title="Página Anterior (Seta Esquerda)">
+        <button class="ctrl-btn" id="btn-prev" aria-label="Página anterior" title="Página Anterior (←)">
           <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
         </button>
 
-        <div class="page-counter-badge" id="btn-jump-dialog" role="button" tabindex="0" title="Clique para digitar a página desejada" aria-label="Número da página. Clique para digitar.">
-          <span id="label-page-counter">Página 1 de 1</span>
+        <div class="page-counter-badge" id="btn-jump-dialog" role="button" tabindex="0" title="Ir para página (G)" aria-label="Número da página. Clique ou pressione G para pular.">
+          <span id="label-page-counter" aria-live="polite">Página 1 de 1</span>
         </div>
 
-        <button class="ctrl-btn" id="btn-next" aria-label="Próxima página" title="Próxima Página (Seta Direita)">
+        <button class="ctrl-btn" id="btn-next" aria-label="Próxima página" title="Próxima Página (→)">
           <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
         </button>
 
-        <div class="ctrl-divider"></div>
+        <div class="ctrl-divider hide-sm"></div>
 
-        <button class="ctrl-btn" id="btn-zoom-out" aria-label="Diminuir zoom" title="Diminuir Zoom">
+        <button class="ctrl-btn hide-sm" id="btn-zoom-out" aria-label="Diminuir zoom" title="Diminuir Zoom (-)">
           <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
         </button>
 
-        <button class="ctrl-btn" id="btn-zoom-fit" aria-label="Ajustar zoom à tela" title="Ajustar à Tela">
-          <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
+        <button class="ctrl-btn ctrl-zoom-badge hide-sm" id="btn-zoom-fit" aria-label="Ajustar zoom à tela" title="Ajustar à Tela (0)">
+          <span id="zoom-label">100%</span>
         </button>
 
-        <button class="ctrl-btn" id="btn-zoom-in" aria-label="Aumentar zoom" title="Aumentar Zoom">
+        <button class="ctrl-btn hide-sm" id="btn-zoom-in" aria-label="Aumentar zoom" title="Aumentar Zoom (+)">
           <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
         </button>
 
         <div class="ctrl-divider"></div>
 
-        <button class="ctrl-btn" id="btn-focus-mode" aria-label="Modo Leitura e Foco" title="Modo Foco">
+        <button class="ctrl-btn" id="btn-bookmark-toggle" aria-label="Marcar página" aria-pressed="false" title="Marcador (B)">
+          <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
+
+        <button class="ctrl-btn hide-sm" id="btn-area-highlight" aria-label="Grifar área por retângulo" aria-pressed="false" title="Grifar Área / Fórmula">
+          <svg viewBox="0 0 24 24"><path d="M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
+
+        <button class="ctrl-btn hide-sm" id="btn-view-mode" aria-label="Alternar modo de visualização" title="Modo: Página dupla (M)">
+          <svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 14H5V6h6v12zm8 0h-6V6h6v12z"/></svg>
+        </button>
+
+        <button class="ctrl-btn" id="btn-theme-toggle" aria-label="Alternar tema visual" title="Tema: Creme / Claro / Sépia / Noturno (T)">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </button>
+
+        <button class="ctrl-btn hide-sm" id="btn-rotate" aria-label="Girar páginas 90 graus" title="Girar +90° (R)">
+          <svg viewBox="0 0 24 24"><path d="M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11a7.9 7.9 0 0 0-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z"/></svg>
+        </button>
+
+        <button class="ctrl-btn hide-sm" id="btn-tts-toggle" aria-label="Ouvir página em voz alta" aria-pressed="false" title="Ouvir Página (TTS)">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+
+        <div class="ctrl-divider hide-sm"></div>
+
+        <button class="ctrl-btn hide-sm" id="btn-focus-mode" aria-label="Modo Foco" aria-pressed="false" title="Modo Foco (F)">
           <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
         </button>
 
-        <button class="ctrl-btn" id="btn-fullscreen" aria-label="Alternar tela cheia" title="Tela Cheia">
+        <button class="ctrl-btn hide-sm" id="btn-fullscreen" aria-label="Alternar tela cheia" aria-pressed="false" title="Tela Cheia">
           <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+
+        <button class="ctrl-btn" id="btn-study-tools" aria-label="Ferramentas de Estudo e Colegas" title="Estudo, Flashcards, Pomodoro e Colegas">
+          <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+        </button>
+
+        <button class="ctrl-btn hide-sm" id="btn-command-palette" aria-label="Paleta de comandos" title="Comandos Rápidos (Ctrl+K)">
+          <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
         </button>
 
         <button class="ctrl-btn" id="btn-open-another" aria-label="Abrir outro documento" title="Abrir Outro PDF">
@@ -164,16 +272,91 @@
       </div>
     </aside>
 
+    <!-- ==================== PAINEL LATERAL UNIFICADO ==================== -->
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
-    <aside class="thumbnails-drawer" id="thumbnails-drawer" aria-label="Índice Visual de Páginas">
+    <aside class="thumbnails-drawer" id="thumbnails-drawer" aria-label="Painel Lateral de Navegação e Estudo">
       <div class="thumbnails-header">
-        <span class="thumbnails-title">Páginas do Livro</span>
-        <button class="ctrl-btn" id="btn-close-thumbs" aria-label="Fechar Miniaturas">
+        <span class="thumbnails-title">Caderno &amp; Navegação</span>
+        <button class="ctrl-btn" id="btn-close-thumbs" type="button" aria-label="Fechar painel lateral">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
-      <div class="thumbnails-grid" id="thumbnails-grid"></div>
+
+      <div class="sidebar-tabs" role="tablist" aria-label="Abas do painel lateral">
+        <button type="button" class="sidebar-tab-btn active" role="tab" aria-selected="true" data-tab="thumbs">Págs.</button>
+        <button type="button" class="sidebar-tab-btn" role="tab" aria-selected="false" data-tab="outline">Sumário</button>
+        <button type="button" class="sidebar-tab-btn" role="tab" aria-selected="false" data-tab="search">Busca</button>
+        <button type="button" class="sidebar-tab-btn" role="tab" aria-selected="false" data-tab="bookmarks">Marc.</button>
+        <button type="button" class="sidebar-tab-btn" role="tab" aria-selected="false" data-tab="notes">Notas</button>
+      </div>
+
+      <div class="sidebar-pane active" data-pane="thumbs" role="tabpanel">
+        <div class="thumbnails-grid" id="thumbnails-grid"></div>
+      </div>
+
+      <div class="sidebar-pane" data-pane="outline" role="tabpanel" hidden>
+        <div class="outline-container" id="outline-container"></div>
+      </div>
+
+      <div class="sidebar-pane" data-pane="search" role="tabpanel" hidden>
+        <div class="search-panel" id="search-panel">
+          <div class="search-input-row">
+            <input type="search" id="search-input" class="nl-input" placeholder="Buscar no livro…" aria-label="Termo de busca">
+            <button type="button" id="search-prev" class="btn-icon-xs" title="Anterior (Shift+Enter)" aria-label="Ocorrência anterior">&#x25B2;</button>
+            <button type="button" id="search-next" class="btn-icon-xs" title="Próxima (Enter)" aria-label="Próxima ocorrência">&#x25BC;</button>
+          </div>
+          <p class="search-status" id="search-status" aria-live="polite">Digite um termo para pesquisar no livro.</p>
+          <div class="search-results" id="search-results"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-pane" data-pane="bookmarks" role="tabpanel" hidden>
+        <div class="bookmarks-list" id="bookmarks-list"></div>
+      </div>
+
+      <div class="sidebar-pane" data-pane="notes" role="tabpanel" hidden>
+        <div class="notes-toolbar">
+          <select id="filter-author" class="nl-select nl-select-sm" aria-label="Filtrar por autor">
+            <option value="all">Todos os autores</option>
+          </select>
+          <select id="filter-color" class="nl-select nl-select-sm" aria-label="Filtrar por categoria">
+            <option value="all">Todas as cores</option>
+            <option value="concept">Conceito</option>
+            <option value="formula">Fórmula / Exemplo</option>
+            <option value="doubt">Dúvida</option>
+            <option value="important">Importante / Prova</option>
+            <option value="quote">Citação</option>
+          </select>
+          <select id="filter-status" class="nl-select nl-select-sm" aria-label="Filtrar por status">
+            <option value="all">Todos os status</option>
+            <option value="open">Dúvidas em aberto</option>
+            <option value="answered">Respondidas</option>
+            <option value="summary">Resumos</option>
+            <option value="exam">Cai na prova</option>
+          </select>
+          <div class="notes-action-row">
+            <button type="button" class="btn-secondary btn-xs" id="btn-notes-export-pkg">Exportar</button>
+            <button type="button" class="btn-secondary btn-xs" id="btn-notes-import-pkg">Importar</button>
+            <button type="button" class="btn-secondary btn-xs" id="btn-notes-export-md">.md</button>
+          </div>
+        </div>
+        <div class="annotations-list" id="annotations-list"></div>
+      </div>
     </aside>
+
+    <!-- ==================== SCRATCHPAD LATERAL ==================== -->
+    <aside class="scratchpad-drawer" id="scratchpad-drawer" aria-label="Bloco de notas lateral">
+      <div class="thumbnails-header">
+        <span class="thumbnails-title">Rascunho do Livro</span>
+        <button class="ctrl-btn" id="btn-close-scratchpad" type="button" aria-label="Fechar rascunho">×</button>
+      </div>
+      <textarea id="scratchpad-text" class="scratchpad-textarea" placeholder="Escreva resumos, rascunhos de exercícios ou perguntas para o grupo… (salvo automaticamente)"></textarea>
+    </aside>
+
+    <!-- ==================== OVERLAYS E DIÁLOGOS ==================== -->
+    <div class="global-drop-overlay" id="global-drop-overlay" aria-hidden="true">
+      <div class="global-drop-box">Solte o PDF ou pacote <code>.nocturna.json</code> aqui</div>
+    </div>
 
     <div class="loading-overlay" id="loading-overlay" aria-live="polite">
       <div class="book-loader-anim" aria-hidden="true">
@@ -188,25 +371,60 @@
       <p class="loading-text" id="loading-text">Abrindo seu livro...</p>
     </div>
 
-    <div class="toast-alert" id="toast-alert" role="alert"></div>
+    <div class="toast-alert" id="toast-alert" role="alert" aria-live="polite"></div>
+
+    <div class="update-banner" id="update-banner" hidden role="status">
+      <span>Nova versão do Nocturna Libri disponível!</span>
+      <button type="button" class="btn-open-pdf btn-xs" id="btn-update-reload">Atualizar</button>
+      <button type="button" class="btn-icon-xs" id="btn-update-dismiss" aria-label="Dispensar">×</button>
+    </div>
 
     <div class="resume-dialog" id="resume-dialog" role="dialog" aria-modal="true" aria-labelledby="resume-title">
-      <h3 id="resume-title" style="font-family: Georgia, serif; color: var(--gold-accent);">Continuar Leitura?</h3>
-      <p id="resume-message" style="font-size: 0.95rem; color: var(--ui-text);">Você estava lendo a página 42 deste documento.</p>
+      <h3 id="resume-title" class="dialog-title">Continuar Leitura?</h3>
+      <p id="resume-message" class="dialog-message">Você estava lendo uma página anterior deste documento.</p>
       <div class="resume-buttons">
         <button class="btn-open-pdf" id="btn-resume-yes" type="button">Continuar</button>
         <button class="btn-demo" id="btn-resume-no" type="button">Do Início</button>
       </div>
     </div>
 
+    <div class="resume-dialog" id="password-dialog" role="dialog" aria-modal="true" aria-labelledby="password-title">
+      <h3 id="password-title" class="dialog-title">Documento Protegido</h3>
+      <p id="password-error" class="dialog-message">Este PDF é protegido por senha.</p>
+      <form id="password-form" class="password-form">
+        <input type="password" id="password-input" class="nl-input" placeholder="Digite a senha do PDF" autocomplete="off">
+        <div class="resume-buttons">
+          <button class="btn-open-pdf btn-sm" type="submit">Desbloquear</button>
+          <button class="btn-demo" id="btn-password-cancel" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="nl-modal-root" id="modal-root"></div>
+
   </div>
+
+  <!-- PDF.js (worker carregado dinamicamente conforme protocolo http(s) ou file://) -->
   <script src="js/vendor/pdf.min.js"></script>
-  <script src="js/vendor/pdf.worker.js"></script>
+  <!-- Lógica pura UMD (testável em Node.js com node --test) -->
+  <script src="js/logic/spread-math.js"></script>
+  <script src="js/logic/study-logic.js"></script>
+  <script src="js/logic/collab-logic.js"></script>
+  <!-- Infraestrutura -->
+  <script src="js/fingerprint.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/core.js"></script>
+  <!-- Motor de Leitura -->
+  <script src="js/layers.js"></script>
   <script src="js/render.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/page-turn.js"></script>
   <script src="js/thumbnails.js"></script>
+  <script src="js/search.js"></script>
+  <!-- Estudo e Colaboração -->
+  <script src="js/study.js"></script>
+  <script src="js/collab.js"></script>
+  <!-- Entrada e Controles -->
   <script src="js/loader.js"></script>
   <script src="js/controls.js"></script>
   <script src="js/app.js"></script>

@@ -1,0 +1,276 @@
+/* ==========================================================================
+   CAMADAS SOBRE O PDF: texto selecionável, links seguros, grifos, contínua,
+   régua de leitura e ponteiro laser
+   ========================================================================== */
+.page-content-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+body.crop-margins .page-content-wrap {
+  transform: scale(1.14);
+  transform-origin: center center;
+}
+
+.page-content-canvas {
+  display: block;
+  background: transparent;
+  filter: var(--paper-filter);
+  transition: filter 0.3s ease;
+}
+
+/* Text layer compatível com PDF.js 3.11 */
+.textLayer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  z-index: 6;
+}
+
+.textLayer span,
+.textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer ::selection {
+  background: rgba(216, 178, 109, 0.42);
+  color: transparent;
+}
+
+.textLayer .nl-search-hit {
+  background: rgba(255, 210, 60, 0.48);
+  border-radius: 2px;
+}
+
+/* Camada de grifos normalizados (0..1) */
+.highlight-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.nl-highlight-rect {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+  mix-blend-mode: multiply;
+  transition: opacity 0.15s ease;
+}
+
+body[data-theme="night"] .nl-highlight-rect,
+body[data-theme="contrast"] .nl-highlight-rect {
+  mix-blend-mode: screen;
+}
+
+.nl-highlight-rect.is-area {
+  border: 2px solid;
+  border-radius: 4px;
+}
+
+.nl-highlight-rect:hover {
+  filter: brightness(1.08);
+  outline: 1px solid rgba(216, 178, 109, 0.85);
+}
+
+.nl-hl-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.nl-area-draft {
+  position: absolute;
+  border: 2px dashed var(--gold-accent);
+  background: rgba(216, 178, 109, 0.2);
+  pointer-events: none;
+}
+
+body.area-highlight-mode .page-content-wrap,
+body.area-highlight-mode .textLayer {
+  cursor: crosshair !important;
+  user-select: none;
+}
+
+/* Camada de links internos/externos seguros */
+.link-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.pdf-link-overlay {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 0.15s;
+}
+
+.pdf-link-overlay:hover {
+  background-color: rgba(216, 178, 109, 0.22);
+  outline: 1px solid rgba(216, 178, 109, 0.55);
+}
+
+/* Modo rolagem vertical contínua */
+.continuous-container {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 16px 110px;
+  z-index: 12;
+}
+
+.continuous-page-sheet {
+  background-color: var(--paper-cream);
+  border-radius: var(--book-radius);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.continuous-page-sheet .page-footer {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Régua de leitura e ponteiro laser */
+.reading-ruler {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: rgba(216, 178, 109, 0.14);
+  border-top: 1px solid rgba(216, 178, 109, 0.45);
+  border-bottom: 1px solid rgba(216, 178, 109, 0.45);
+  pointer-events: none;
+  z-index: 32;
+}
+
+body.reading-ruler-on .reading-ruler {
+  display: block;
+}
+
+.laser-pointer {
+  position: fixed;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff5e5e 0%, rgba(255, 45, 45, 0.6) 45%, transparent 75%);
+  box-shadow: 0 0 18px 6px rgba(255, 50, 50, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 350;
+}
+
+body.laser-active .book-stage {
+  cursor: none;
+}
+
+/* Popover de seleção de texto */
+.selection-popover {
+  position: fixed;
+  z-index: 220;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: rgba(22, 12, 8, 0.96);
+  border: 1px solid var(--gold-accent);
+  border-radius: 30px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+}
+
+.selection-popover.active {
+  display: flex;
+}
+
+.sel-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: var(--dot, #f4d35e);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.sel-dot:hover {
+  transform: scale(1.18);
+  border-color: #fff;
+}
+
+.sel-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(216, 178, 109, 0.35);
+  margin: 0 3px;
+}
+
+.sel-action {
+  background: transparent;
+  color: var(--ui-text);
+  border: none;
+  padding: 4px 8px;
+  border-radius: 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sel-action:hover {
+  background: var(--ui-hover);
+  color: var(--gold-hover);
+}
+
+.book-viewport.is-zoomed {
+  cursor: grab;
+}
+
+.book-viewport.is-zoomed:active {
+  cursor: grabbing;
+}

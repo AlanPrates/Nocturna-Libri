@@ -42,7 +42,23 @@
   }
 
   .page-counter-badge {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     padding: 2px 8px;
+  }
+
+  .hide-sm {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .control-bar {
+    padding: 5px 10px;
+    gap: 3px;
+  }
+
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
   }
 }

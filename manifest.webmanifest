@@ -1,0 +1,19 @@
+{
+  "name": "Nocturna Libri — Leitor & Caderno de Estudos",
+  "short_name": "Nocturna Libri",
+  "description": "Leitor de PDFs offline e local-first para estudos pessoais e colaboração com colegas.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120905",
+  "theme_color": "#22120b",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
