@@ -1,13 +1,18 @@
 /* ==========================================================================
    Nocturna Libri - Service Worker (cache offline do app shell)
    ========================================================================== */
-const CACHE_NAME = 'nocturna-libri-v2.0.1';
+const CACHE_NAME = 'nocturna-libri-v2.1.0';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './icons/favicon-32.png',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
   './css/styles.css',
   './css/base.css',
   './css/desk.css',
@@ -25,6 +30,7 @@ const APP_SHELL = [
   './js/logic/spread-math.js',
   './js/logic/study-logic.js',
   './js/logic/collab-logic.js',
+  './js/logic/reading-list-logic.js',
   './js/fingerprint.js',
   './js/storage.js',
   './js/core.js',

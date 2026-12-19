@@ -920,6 +920,9 @@
           { title: 'Régua de Leitura', desc: state.readingRuler ? 'Desativar guia de linha' : 'Ativar guia horizontal de foco', run: function () { close(); NL.toggleReadingRuler(); } },
           { title: 'Recortar Margens', desc: state.cropMargins ? 'Mostrar margens originais' : 'Ampliar área útil do texto', run: function () { close(); NL.toggleCropMargins(); } },
           { title: 'Capa Isolada (Dupla)', desc: state.separateCover ? 'Ativa: pág. 1 sozinha (livros)' : 'Inativa: pares (1–2), (3–4) (slides)', run: function () { close(); NL.toggleSeparateCover(); } },
+          { title: 'Salvar p/ Continuar Depois', desc: 'Salvar livro na lista com status, nota e cópia offline', run: function () { openSaveCurrentToListModal(); } },
+          { title: 'Exportar Lista de Livros', desc: 'Baixar .nocturna-lista.json p/ levar a outro aparelho', run: function () { close(); exportReadingList(); } },
+          { title: 'Carregar Lista de Livros', desc: 'Mesclar lista .nocturna-lista.json salva', run: function () { close(); triggerImportReadingList(); } },
           { title: 'Exportar .nocturna.json', desc: 'Compartilhar grifos e dúvidas com colegas', run: function () { close(); if (NL.collab) NL.collab.exportPackage(); } },
           { title: 'Importar de Colega', desc: 'Mesclar pacote .nocturna.json', run: function () { close(); if (NL.collab) NL.collab.triggerImportPackage(); } },
           { title: 'Exportar Markdown', desc: 'Resumo p/ Obsidian, Notion ou Logseq', run: function () { close(); exportMarkdown(); } },
@@ -1159,7 +1162,335 @@
     });
   }
 
-  // -------------------- Biblioteca Pessoal (Tela Inicial) --------------------
+  // -------------------- Biblioteca e Lista de Livros --------------------
+  async function saveCurrentBookToListRecord(overrides) {
+    if (!NL.storage || !state.currentFileHash || state.isDemoBook) return null;
+    const existing = await NL.storage.getBook(state.currentFileHash);
+    const now = Date.now();
+    const record = Object.assign({
+      hash: state.currentFileHash,
+      title: state.currentTitle || 'Documento',
+      author: '',
+      notes: '',
+      fileSize: state.currentFileSize || 0,
+      totalPages: state.totalPages || 0,
+      tags: [],
+      status: 'reading',
+      readingSeconds: 0,
+      isPlanned: false,
+      createdAt: now
+    }, existing || {}, overrides || {}, {
+      totalPages: state.totalPages || (existing && existing.totalPages) || 0,
+      lastPage: state.currentPage,
+      lastReadAt: now,
+      updatedAt: now
+    });
+    await NL.storage.saveBook(record);
+    return record;
+  }
+
+  async function openSaveCurrentToListModal() {
+    if (!state.pdfDoc || state.isDemoBook) {
+      NL.showToast('Abra um PDF real para salvar na sua lista de continuidade.', 'info');
+      return;
+    }
+    const existing = (NL.storage && await NL.storage.getBook(state.currentFileHash)) || {};
+    const cached = NL.storage ? await NL.storage.getCachedPdf(state.currentFileHash) : null;
+
+    NL.openModal({
+      title: 'Salvar na Lista p/ Continuar Depois',
+      renderBody: function (body, close) {
+        const info = document.createElement('p');
+        info.className = 'dialog-message';
+        info.textContent = 'Posição atual: Página ' + state.currentPage + ' de ' + state.totalPages;
+        body.appendChild(info);
+
+        const titleIn = document.createElement('input');
+        titleIn.type = 'text';
+        titleIn.className = 'nl-input';
+        titleIn.value = existing.title || state.currentTitle || '';
+        const l1 = document.createElement('label');
+        l1.className = 'field-label';
+        l1.textContent = 'Título:';
+        l1.appendChild(titleIn);
+
+        const authorIn = document.createElement('input');
+        authorIn.type = 'text';
+        authorIn.className = 'nl-input';
+        authorIn.value = existing.author || '';
+        authorIn.placeholder = 'Ex.: Guidorizzi, Prof. Maria';
+        const lAuthor = document.createElement('label');
+        lAuthor.className = 'field-label';
+        lAuthor.textContent = 'Autor / Professor (opcional):';
+        lAuthor.appendChild(authorIn);
+
+        const stSel = document.createElement('select');
+        stSel.className = 'nl-select';
+        [
+          { v: 'reading', l: 'Lendo' },
+          { v: 'later', l: 'Ler depois' },
+          { v: 'review', l: 'Para revisar' },
+          { v: 'done', l: 'Concluído' }
+        ].forEach(function (o) {
+          const opt = document.createElement('option');
+          opt.value = o.v;
+          opt.textContent = o.l;
+          if ((existing.status || 'reading') === o.v) opt.selected = true;
+          stSel.appendChild(opt);
+        });
+        const lSt = document.createElement('label');
+        lSt.className = 'field-label';
+        lSt.textContent = 'Status:';
+        lSt.appendChild(stSel);
+
+        const tagsIn = document.createElement('input');
+        tagsIn.type = 'text';
+        tagsIn.className = 'nl-input';
+        tagsIn.value = (existing.tags || []).join(', ');
+        tagsIn.placeholder = 'ex.: Cálculo II, Prova 1';
+        const lTags = document.createElement('label');
+        lTags.className = 'field-label';
+        lTags.textContent = 'Matérias / Tags (vírgula):';
+        lTags.appendChild(tagsIn);
+
+        const noteIn = document.createElement('textarea');
+        noteIn.className = 'nl-textarea';
+        noteIn.rows = 2;
+        noteIn.value = existing.notes || '';
+        noteIn.placeholder = 'Ex.: Parei no exercício 4 antes da seção 3.2';
+        const lNote = document.createElement('label');
+        lNote.className = 'field-label';
+        lNote.textContent = 'Onde parei / observação:';
+        lNote.appendChild(noteIn);
+
+        const cacheWrap = document.createElement('label');
+        cacheWrap.className = 'inline-check';
+        const cacheChk = document.createElement('input');
+        cacheChk.type = 'checkbox';
+        cacheChk.checked = Boolean(cached) || state.currentFileSize <= 30 * 1024 * 1024;
+        cacheWrap.appendChild(cacheChk);
+        cacheWrap.appendChild(document.createTextNode(
+          cached
+            ? ' Cópia offline já salva neste aparelho (' + NL.formatBytes(state.currentFileSize) + ')'
+            : ' Salvar cópia offline neste aparelho p/ reabrir com 1 toque (' + NL.formatBytes(state.currentFileSize) + ')'
+        ));
+
+        const actions = document.createElement('div');
+        actions.className = 'modal-actions';
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-open-pdf btn-sm';
+        saveBtn.textContent = 'Salvar na Lista';
+        saveBtn.addEventListener('click', async function () {
+          await saveCurrentBookToListRecord({
+            title: titleIn.value.trim() || state.currentTitle,
+            author: authorIn.value.trim(),
+            status: stSel.value,
+            tags: tagsIn.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
+            notes: noteIn.value.trim(),
+            isPlanned: false
+          });
+          if (cacheChk.checked && state.currentArrayBuffer && !cached) {
+            await NL.storage.saveCachedPdf(state.currentFileHash, state.currentTitle, state.currentArrayBuffer);
+          }
+          renderLibrary();
+          close();
+          NL.showToast('Livro salvo na sua lista (pág. ' + state.currentPage + ')!', 'success', 3200);
+        });
+        actions.appendChild(saveBtn);
+
+        body.appendChild(l1);
+        body.appendChild(lAuthor);
+        body.appendChild(lSt);
+        body.appendChild(lTags);
+        body.appendChild(lNote);
+        body.appendChild(cacheWrap);
+        body.appendChild(actions);
+      }
+    });
+  }
+
+  function openAddPlannedBookModal() {
+    NL.openModal({
+      title: 'Adicionar Livro à Lista',
+      focusSelector: 'input',
+      renderBody: function (body, close) {
+        const titleIn = document.createElement('input');
+        titleIn.type = 'text';
+        titleIn.className = 'nl-input';
+        titleIn.placeholder = 'Ex.: Cálculo Vol. 1 — Cap. 3';
+        const l1 = document.createElement('label');
+        l1.className = 'field-label';
+        l1.textContent = 'Título do livro ou apostila:';
+        l1.appendChild(titleIn);
+
+        const authorIn = document.createElement('input');
+        authorIn.type = 'text';
+        authorIn.className = 'nl-input';
+        authorIn.placeholder = 'Autor ou disciplina';
+        const l2 = document.createElement('label');
+        l2.className = 'field-label';
+        l2.textContent = 'Autor (opcional):';
+        l2.appendChild(authorIn);
+
+        const pagesRow = document.createElement('div');
+        pagesRow.className = 'modal-meta-row';
+        const curPageIn = document.createElement('input');
+        curPageIn.type = 'number';
+        curPageIn.min = '1';
+        curPageIn.value = '1';
+        curPageIn.className = 'nl-input nl-input-sm';
+        const totPageIn = document.createElement('input');
+        totPageIn.type = 'number';
+        totPageIn.min = '0';
+        totPageIn.value = '0';
+        totPageIn.className = 'nl-input nl-input-sm';
+        pagesRow.appendChild(document.createTextNode('Pág. atual '));
+        pagesRow.appendChild(curPageIn);
+        pagesRow.appendChild(document.createTextNode(' de '));
+        pagesRow.appendChild(totPageIn);
+
+        const stSel = document.createElement('select');
+        stSel.className = 'nl-select';
+        [
+          { v: 'later', l: 'Ler depois' },
+          { v: 'reading', l: 'Lendo' },
+          { v: 'review', l: 'Para revisar' },
+          { v: 'done', l: 'Concluído' }
+        ].forEach(function (o) {
+          const opt = document.createElement('option');
+          opt.value = o.v;
+          opt.textContent = o.l;
+          stSel.appendChild(opt);
+        });
+        const l3 = document.createElement('label');
+        l3.className = 'field-label';
+        l3.textContent = 'Status:';
+        l3.appendChild(stSel);
+
+        const tagsIn = document.createElement('input');
+        tagsIn.type = 'text';
+        tagsIn.className = 'nl-input';
+        tagsIn.placeholder = 'ex.: Prova 1, Grupo';
+        const l4 = document.createElement('label');
+        l4.className = 'field-label';
+        l4.textContent = 'Matérias / Tags (vírgula):';
+        l4.appendChild(tagsIn);
+
+        const noteIn = document.createElement('textarea');
+        noteIn.className = 'nl-textarea';
+        noteIn.rows = 2;
+        noteIn.placeholder = 'Onde parei ou motivo para ler depois...';
+        const l5 = document.createElement('label');
+        l5.className = 'field-label';
+        l5.textContent = 'Observação (opcional):';
+        l5.appendChild(noteIn);
+
+        const actions = document.createElement('div');
+        actions.className = 'modal-actions';
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-open-pdf btn-sm';
+        addBtn.textContent = 'Adicionar à Lista';
+        addBtn.addEventListener('click', async function () {
+          const title = titleIn.value.trim();
+          if (!title) {
+            NL.showToast('Informe o título do livro.', 'error');
+            return;
+          }
+          const totalPages = Math.max(0, parseInt(totPageIn.value, 10) || 0);
+          const rawPage = Math.max(1, parseInt(curPageIn.value, 10) || 1);
+          const lastPage = totalPages > 0 ? Math.min(rawPage, totalPages) : rawPage;
+          const now = Date.now();
+          await NL.storage.saveBook({
+            hash: 'plan_' + NLMath.generateUuid(),
+            title: title,
+            author: authorIn.value.trim(),
+            notes: noteIn.value.trim(),
+            tags: tagsIn.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
+            status: stSel.value,
+            lastPage: lastPage,
+            totalPages: totalPages,
+            isPlanned: true,
+            createdAt: now,
+            lastReadAt: now,
+            updatedAt: now
+          });
+          renderLibrary();
+          close();
+          NL.showToast('Livro adicionado à sua lista!', 'success', 2400);
+        });
+        actions.appendChild(addBtn);
+
+        body.appendChild(l1);
+        body.appendChild(l2);
+        body.appendChild(pagesRow);
+        body.appendChild(l3);
+        body.appendChild(l4);
+        body.appendChild(l5);
+        body.appendChild(actions);
+      }
+    });
+  }
+
+  async function exportReadingList() {
+    if (!NL.storage || !window.NLReadingList) return;
+    const books = await NL.storage.listBooks();
+    if (!books.length) {
+      NL.showToast('Sua lista ainda está vazia. Abra ou adicione livros primeiro.', 'info');
+      return;
+    }
+    const pkg = window.NLReadingList.createReadingListPackage(books, 'Lista de Leitura — Nocturna Libri');
+    NL.downloadFile(
+      JSON.stringify(pkg, null, 2),
+      'nocturna_lista_' + todayKey() + '.nocturna-lista.json',
+      'application/json;charset=utf-8'
+    );
+    NL.showToast('Lista salva com ' + pkg.books.length + ' livro(s)! Guarde ou envie p/ outro aparelho.', 'success', 4200);
+  }
+
+  function triggerImportReadingList() {
+    if (!dom.readingListInput) return;
+    dom.readingListInput.value = '';
+    dom.readingListInput.click();
+  }
+
+  async function importReadingListFile(file) {
+    if (!file || !NL.storage || !window.NLReadingList) return;
+    try {
+      const text = await file.text();
+      const validation = window.NLReadingList.parseAndValidateReadingList(text);
+      if (!validation.ok) {
+        NL.showToast(validation.error, 'error', 5000);
+        return;
+      }
+      const currentBooks = await NL.storage.listBooks();
+      const merged = window.NLReadingList.mergeReadingLists(currentBooks, validation.data.books);
+      for (let i = 0; i < merged.books.length; i++) {
+        await NL.storage.saveBook(merged.books[i]);
+      }
+      await renderLibrary();
+      NL.showToast(
+        'Lista carregada! +' + merged.added + ' novo(s), ' + merged.updated + ' atualizado(s).',
+        'success',
+        4500
+      );
+    } catch (err) {
+      NL.showToast('Erro ao carregar lista de livros.', 'error');
+    }
+  }
+
+  if (dom.readingListInput) {
+    dom.readingListInput.addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) {
+        importReadingListFile(e.target.files[0]);
+      }
+    });
+  }
+  if (dom.btnListAdd) dom.btnListAdd.addEventListener('click', openAddPlannedBookModal);
+  if (dom.btnListExport) dom.btnListExport.addEventListener('click', exportReadingList);
+  if (dom.btnListImport) dom.btnListImport.addEventListener('click', triggerImportReadingList);
+
   async function renderLibrary() {
     if (!NL.storage || !dom.libraryGrid || !dom.librarySection) return;
     const allBooks = await NL.storage.listBooks();
@@ -1172,13 +1503,27 @@
     const filtered = allBooks.filter(function (b) {
       if (statusFilter !== 'all' && (b.status || 'reading') !== statusFilter) return false;
       if (!q) return true;
-      const hay = NLMath.normalizeSearchText((b.title || '') + ' ' + ((b.tags || []).join(' ')));
+      const hay = NLMath.normalizeSearchText((b.title || '') + ' ' + (b.author || '') + ' ' + (b.notes || '') + ' ' + ((b.tags || []).join(' ')));
       return hay.indexOf(q) !== -1;
     });
 
-    dom.librarySection.hidden = allBooks.length === 0;
+    dom.librarySection.hidden = false;
     dom.libraryGrid.innerHTML = '';
-    if (dom.libraryEmptyHint) dom.libraryEmptyHint.hidden = filtered.length > 0 || allBooks.length === 0;
+    if (dom.libraryEmptyHint) {
+      if (allBooks.length === 0) {
+        dom.libraryEmptyHint.hidden = false;
+        dom.libraryEmptyHint.textContent = 'Sua lista ainda está vazia. Abra um PDF ou clique em "+ Adicionar Livro" e depois em "Salvar Lista" para continuar depois em qualquer dispositivo.';
+      } else if (filtered.length === 0) {
+        dom.libraryEmptyHint.hidden = false;
+        dom.libraryEmptyHint.textContent = 'Nenhum livro corresponde ao filtro atual.';
+      } else {
+        dom.libraryEmptyHint.hidden = true;
+      }
+    }
+
+    const statusLabels = (window.NLReadingList && window.NLReadingList.STATUS_LABELS)
+      ? window.NLReadingList.STATUS_LABELS
+      : { reading: 'Lendo', later: 'Ler depois', review: 'Revisar', done: 'Concluído' };
 
     const frag = document.createDocumentFragment();
     filtered.forEach(function (book) {
@@ -1193,7 +1538,7 @@
         img.alt = 'Capa de ' + (book.title || 'livro');
         cover.appendChild(img);
       } else {
-        cover.textContent = 'PDF';
+        cover.textContent = book.isPlanned ? 'LISTA' : 'PDF';
       }
 
       const info = document.createElement('div');
@@ -1211,8 +1556,8 @@
 
       const meta = document.createElement('div');
       meta.className = 'lib-meta';
-      const statusLabels = { reading: 'Lendo', done: 'Concluído', review: 'Revisar' };
-      meta.textContent = 'Pág. ' + (book.lastPage || 1) + '/' + (book.totalPages || '?') + ' (' + pct + '%) · ' +
+      meta.textContent = 'Pág. ' + (book.lastPage || 1) + '/' + (book.totalPages || '?') +
+        (book.totalPages ? ' (' + pct + '%)' : '') + ' · ' +
         (statusLabels[book.status] || 'Lendo') + (cachedSet.has(book.hash) ? ' · Offline' : '');
 
       const tagLine = document.createElement('div');
@@ -1229,7 +1574,7 @@
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'btn-secondary btn-xs';
-      openBtn.textContent = cachedSet.has(book.hash) ? 'Abrir' : 'Selecionar PDF';
+      openBtn.textContent = cachedSet.has(book.hash) ? 'Continuar' : 'Abrir PDF';
       openBtn.addEventListener('click', function () {
         if (cachedSet.has(book.hash)) {
           NL.openCachedBook(book.hash, book.title);
@@ -1242,7 +1587,7 @@
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn-icon-xs';
-      editBtn.title = 'Editar tags e status';
+      editBtn.title = 'Editar página, nota, tags e status';
       editBtn.textContent = '✎';
       editBtn.addEventListener('click', function () {
         openBookMetaModal(book);
@@ -1251,10 +1596,10 @@
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn-icon-xs';
-      delBtn.title = 'Remover da biblioteca';
+      delBtn.title = 'Remover da lista';
       delBtn.textContent = '×';
       delBtn.addEventListener('click', async function () {
-        if (!confirm('Remover "' + book.title + '" e suas anotações locais da biblioteca?')) return;
+        if (!confirm('Remover "' + book.title + '" da sua lista?')) return;
         await NL.storage.deleteBook(book.hash);
         renderLibrary();
       });
@@ -1264,8 +1609,20 @@
       actions.appendChild(delBtn);
 
       info.appendChild(title);
+      if (book.author) {
+        const authEl = document.createElement('div');
+        authEl.className = 'lib-author';
+        authEl.textContent = book.author;
+        info.appendChild(authEl);
+      }
       info.appendChild(prog);
       info.appendChild(meta);
+      if (book.notes) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'lib-note';
+        noteEl.textContent = book.notes;
+        info.appendChild(noteEl);
+      }
       if ((book.tags || []).length) info.appendChild(tagLine);
       info.appendChild(actions);
 
@@ -1278,7 +1635,7 @@
 
   function openBookMetaModal(book) {
     NL.openModal({
-      title: 'Organizar Livro',
+      title: 'Organizar Livro na Lista',
       renderBody: function (body, close) {
         const titleIn = document.createElement('input');
         titleIn.type = 'text';
@@ -1288,6 +1645,32 @@
         l1.className = 'field-label';
         l1.textContent = 'Título exibido:';
         l1.appendChild(titleIn);
+
+        const authorIn = document.createElement('input');
+        authorIn.type = 'text';
+        authorIn.className = 'nl-input';
+        authorIn.value = book.author || '';
+        const lAuthor = document.createElement('label');
+        lAuthor.className = 'field-label';
+        lAuthor.textContent = 'Autor (opcional):';
+        lAuthor.appendChild(authorIn);
+
+        const pagesRow = document.createElement('div');
+        pagesRow.className = 'modal-meta-row';
+        const curPageIn = document.createElement('input');
+        curPageIn.type = 'number';
+        curPageIn.min = '1';
+        curPageIn.value = String(book.lastPage || 1);
+        curPageIn.className = 'nl-input nl-input-sm';
+        const totPageIn = document.createElement('input');
+        totPageIn.type = 'number';
+        totPageIn.min = '0';
+        totPageIn.value = String(book.totalPages || 0);
+        totPageIn.className = 'nl-input nl-input-sm';
+        pagesRow.appendChild(document.createTextNode('Pág. atual '));
+        pagesRow.appendChild(curPageIn);
+        pagesRow.appendChild(document.createTextNode(' de '));
+        pagesRow.appendChild(totPageIn);
 
         const tagsIn = document.createElement('input');
         tagsIn.type = 'text';
@@ -1303,6 +1686,7 @@
         stSel.className = 'nl-select';
         [
           { v: 'reading', l: 'Lendo' },
+          { v: 'later', l: 'Ler depois' },
           { v: 'review', l: 'Para revisar' },
           { v: 'done', l: 'Concluído' }
         ].forEach(function (o) {
@@ -1317,6 +1701,16 @@
         l3.textContent = 'Status:';
         l3.appendChild(stSel);
 
+        const noteIn = document.createElement('textarea');
+        noteIn.className = 'nl-textarea';
+        noteIn.rows = 2;
+        noteIn.value = book.notes || '';
+        noteIn.placeholder = 'Onde parei / observação';
+        const l4 = document.createElement('label');
+        l4.className = 'field-label';
+        l4.textContent = 'Onde parei / observação:';
+        l4.appendChild(noteIn);
+
         const actions = document.createElement('div');
         actions.className = 'modal-actions';
         const save = document.createElement('button');
@@ -1324,9 +1718,16 @@
         save.className = 'btn-open-pdf btn-sm';
         save.textContent = 'Salvar';
         save.addEventListener('click', async function () {
+          const tot = Math.max(0, parseInt(totPageIn.value, 10) || 0);
+          const rawP = Math.max(1, parseInt(curPageIn.value, 10) || 1);
           book.title = titleIn.value.trim() || book.title;
+          book.author = authorIn.value.trim();
+          book.totalPages = tot;
+          book.lastPage = tot > 0 ? Math.min(rawP, tot) : rawP;
           book.tags = tagsIn.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
           book.status = stSel.value;
+          book.notes = noteIn.value.trim();
+          book.updatedAt = Date.now();
           await NL.storage.saveBook(book);
           close();
           renderLibrary();
@@ -1334,8 +1735,11 @@
         actions.appendChild(save);
 
         body.appendChild(l1);
+        body.appendChild(lAuthor);
+        body.appendChild(pagesRow);
         body.appendChild(l2);
         body.appendChild(l3);
+        body.appendChild(l4);
         body.appendChild(actions);
       }
     });
@@ -1365,6 +1769,9 @@
       { label: 'Bloco de notas lateral (Scratchpad)', hint: '', run: toggleScratchpad },
       { label: 'Iniciar / Pausar Pomodoro', hint: '', run: startStopPomodoro },
       { label: 'Ouvir página em voz alta (TTS)', hint: '', run: function () { tts.toggle(); } },
+      { label: 'Salvar livro na lista p/ continuar', hint: '', run: openSaveCurrentToListModal },
+      { label: 'Exportar lista de livros (.nocturna-lista.json)', hint: '', run: exportReadingList },
+      { label: 'Carregar lista de livros', hint: '', run: triggerImportReadingList },
       { label: 'Exportar pacote .nocturna.json (colegas)', hint: '', run: function () { if (NL.collab) NL.collab.exportPackage(); } },
       { label: 'Importar pacote .nocturna.json', hint: '', run: function () { if (NL.collab) NL.collab.triggerImportPackage(); } },
       { label: 'Exportar Markdown (Obsidian/Notion)', hint: '', run: exportMarkdown },
@@ -1459,6 +1866,11 @@
     exportFullBackupFile: exportFullBackupFile,
     triggerRestoreBackup: triggerRestoreBackup,
     renderLibrary: renderLibrary,
+    openSaveCurrentToListModal: openSaveCurrentToListModal,
+    openAddPlannedBookModal: openAddPlannedBookModal,
+    exportReadingList: exportReadingList,
+    triggerImportReadingList: triggerImportReadingList,
+    importReadingListFile: importReadingListFile,
     openCommandPalette: openCommandPalette
   };
 })();

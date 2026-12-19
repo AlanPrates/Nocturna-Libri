@@ -6,11 +6,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nocturna Libri">
   <meta name="description" content="Nocturna Libri - Leitor de livros e PDFs pensado para estudos pessoais e colaboração local-first com colegas. 100% privado e offline.">
   <meta name="theme-color" content="#22120b">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:;">
   <title>Nocturna Libri — Leitor &amp; Caderno de Estudos</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -65,26 +68,33 @@
           <button class="btn-demo" id="btn-welcome-restore" type="button">Restaurar</button>
         </div>
 
-        <input type="file" id="file-input" accept="application/pdf,.pdf,.nocturna.json" aria-label="Selecionar arquivo PDF ou pacote de estudo">
+        <input type="file" id="file-input" accept="application/pdf,.pdf,.nocturna.json,.nocturna-lista.json" aria-label="Selecionar arquivo PDF, pacote de estudo ou lista de livros">
         <input type="file" id="pkg-file-input" accept=".json,.nocturna.json,application/json" hidden aria-label="Importar pacote de estudo de colega">
+        <input type="file" id="reading-list-input" accept=".json,.nocturna-lista.json,application/json" hidden aria-label="Carregar lista de livros salva">
         <input type="file" id="backup-file-input" accept=".json,application/json" hidden aria-label="Restaurar backup completo">
       </div>
 
-      <section class="library-section" id="library-section" hidden aria-label="Sua biblioteca recente">
+      <section class="library-section" id="library-section" aria-label="Sua lista de livros e estante">
         <div class="library-header">
-          <h3 class="library-heading">Estante Recente</h3>
+          <h3 class="library-heading">Lista de Livros &amp; Estante</h3>
+          <div class="library-list-actions">
+            <button type="button" class="btn-secondary btn-xs" id="btn-list-add">+ Adicionar Livro</button>
+            <button type="button" class="btn-secondary btn-xs" id="btn-list-export">Salvar Lista</button>
+            <button type="button" class="btn-secondary btn-xs" id="btn-list-import">Carregar Lista</button>
+          </div>
           <div class="library-filters">
-            <input type="search" id="library-search" class="nl-input nl-input-sm" placeholder="Buscar livro ou matéria…">
+            <input type="search" id="library-search" class="nl-input nl-input-sm" placeholder="Buscar livro, autor ou matéria…">
             <select id="library-filter-status" class="nl-select nl-select-sm" aria-label="Filtrar por status">
               <option value="all">Todos</option>
               <option value="reading">Lendo</option>
+              <option value="later">Ler depois</option>
               <option value="review">Para revisar</option>
               <option value="done">Concluídos</option>
             </select>
           </div>
         </div>
         <div class="library-grid" id="library-grid"></div>
-        <p class="sidebar-empty" id="library-empty-hint" hidden>Nenhum livro corresponde ao filtro.</p>
+        <p class="sidebar-empty" id="library-empty-hint">Salve seus livros aqui para continuar de onde parou — mesmo em outro celular ou computador (via arquivo <code>.nocturna-lista.json</code>).</p>
       </section>
 
       <div class="privacy-badge">
@@ -414,6 +424,7 @@
   <script src="js/logic/spread-math.js"></script>
   <script src="js/logic/study-logic.js"></script>
   <script src="js/logic/collab-logic.js"></script>
+  <script src="js/logic/reading-list-logic.js"></script>
   <!-- Infraestrutura -->
   <script src="js/fingerprint.js"></script>
   <script src="js/storage.js"></script>

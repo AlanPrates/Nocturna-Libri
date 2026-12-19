@@ -38,6 +38,30 @@
   margin-bottom: 14px;
 }
 
+.library-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lib-author {
+  font-size: 0.74rem;
+  color: var(--gold-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-note {
+  font-size: 0.73rem;
+  color: var(--ui-text-dim);
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .library-heading {
   font-family: Georgia, serif;
   color: var(--gold-accent);

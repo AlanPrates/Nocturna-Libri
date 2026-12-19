@@ -204,7 +204,13 @@
     if (!file) return;
 
     const lower = file.name.toLowerCase();
-    // Suporta arrastar pacote .nocturna.json diretamente na janela!
+    // Suporta arrastar lista de livros ou pacote .nocturna.json diretamente na janela!
+    if (lower.endsWith('.nocturna-lista.json')) {
+      if (NL.study && NL.study.importReadingListFile) {
+        await NL.study.importReadingListFile(file);
+      }
+      return;
+    }
     if (lower.endsWith('.nocturna.json')) {
       if (NL.collab && NL.collab.importPackageFile) {
         await NL.collab.importPackageFile(file);
