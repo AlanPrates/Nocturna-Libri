@@ -143,6 +143,29 @@
   transform: translateY(1px);
 }
 
+.btn-continue-last {
+  margin-top: 10px;
+  max-width: 100%;
+  background: rgba(216, 178, 109, 0.16);
+  border: 1px solid var(--gold-accent);
+  color: var(--gold-hover);
+  padding: 9px 20px;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.2s;
+}
+
+.btn-continue-last:hover {
+  background: rgba(216, 178, 109, 0.28);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 .demo-btn-wrap {
   margin-top: 16px;
 }

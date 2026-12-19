@@ -111,6 +111,7 @@
     btnListExport: byId('btn-list-export'),
     btnListImport: byId('btn-list-import'),
     btnBrowse: byId('btn-browse'),
+    btnContinueLast: byId('btn-continue-last'),
     btnLoadDemo: byId('btn-load-demo'),
     btnWelcomeSettings: byId('btn-welcome-settings'),
     btnWelcomeBackup: byId('btn-welcome-backup'),
@@ -261,7 +262,7 @@
           }));
         } catch (e) {}
       }
-      return;
+      return Promise.resolve();
     }
 
     const pref = {
@@ -280,25 +281,32 @@
     } catch (e) {}
 
     if (NL.storage) {
-      NL.storage.getBook(state.currentFileHash).then(function (existing) {
+      const hash = state.currentFileHash;
+      const page = state.currentPage;
+      const title = state.currentTitle || 'Documento';
+      const fileSize = state.currentFileSize || 0;
+      const totalPages = state.totalPages || 0;
+      return NL.storage.getBook(hash).then(function (existing) {
         const record = Object.assign({
-          hash: state.currentFileHash,
-          title: state.currentTitle || 'Documento',
-          fileSize: state.currentFileSize || 0,
-          totalPages: state.totalPages || 0,
+          hash: hash,
+          title: title,
+          fileSize: fileSize,
+          totalPages: totalPages,
           tags: [],
           status: 'reading',
           readingSeconds: 0,
           createdAt: Date.now()
         }, existing || {}, {
-          totalPages: state.totalPages || (existing && existing.totalPages) || 0,
-          lastPage: state.currentPage,
+          totalPages: totalPages || (existing && existing.totalPages) || 0,
+          lastPage: page,
           lastReadAt: Date.now(),
+          updatedAt: Date.now(),
           prefs: pref
         });
-        NL.storage.saveBook(record);
+        return NL.storage.saveBook(record);
       });
     }
+    return Promise.resolve();
   }
 
   function loadPreferences(hash) {

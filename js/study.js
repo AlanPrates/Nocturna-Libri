@@ -1497,6 +1497,23 @@
     const cachedInfo = await NL.storage.getCachedFilesInfo();
     const cachedSet = new Set(cachedInfo.hashes || []);
 
+    // Botão rápido de destaque "Continuar última leitura" logo abaixo de "Abrir PDF"
+    if (dom.btnContinueLast) {
+      const latestCached = allBooks.find(function (b) { return cachedSet.has(b.hash); });
+      if (latestCached) {
+        const shortTitle = (latestCached.title || 'Livro').replace(/\.pdf$/i, '');
+        const clipped = shortTitle.length > 28 ? shortTitle.slice(0, 27) + '…' : shortTitle;
+        dom.btnContinueLast.hidden = false;
+        dom.btnContinueLast.textContent = 'Continuar: ' + clipped + ' (pág. ' + (latestCached.lastPage || 1) + ')';
+        dom.btnContinueLast.onclick = function () {
+          NL.openCachedBook(latestCached.hash, latestCached.title);
+        };
+      } else {
+        dom.btnContinueLast.hidden = true;
+        dom.btnContinueLast.onclick = null;
+      }
+    }
+
     const q = NLMath.normalizeSearchText((dom.librarySearch && dom.librarySearch.value) || '');
     const statusFilter = (dom.libraryFilterStatus && dom.libraryFilterStatus.value) || 'all';
 
@@ -1571,12 +1588,15 @@
 
       const actions = document.createElement('div');
       actions.className = 'lib-actions';
+      const isCached = cachedSet.has(book.hash);
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
-      openBtn.className = 'btn-secondary btn-xs';
-      openBtn.textContent = cachedSet.has(book.hash) ? 'Continuar' : 'Abrir PDF';
+      openBtn.className = isCached ? 'btn-open-pdf btn-xs' : 'btn-secondary btn-xs';
+      openBtn.textContent = isCached
+        ? 'Continuar · pág. ' + (book.lastPage || 1)
+        : 'Re-vincular PDF';
       openBtn.addEventListener('click', function () {
-        if (cachedSet.has(book.hash)) {
+        if (isCached) {
           NL.openCachedBook(book.hash, book.title);
         } else {
           dom.fileInput.value = '';

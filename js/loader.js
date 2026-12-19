@@ -185,11 +185,16 @@
     state.pageHeight = vp.height;
     state.pageDimsCache.set('1:0', { width: vp.width, height: vp.height });
 
-    if (NL.storage && state.settings.autoSavePdfOffline && !(meta && meta.fromCache)) {
-      NL.storage.saveCachedPdf(hash, fileName, state.currentArrayBuffer).catch(function () {});
+    const AUTO_CACHE_MAX_BYTES = 50 * 1024 * 1024; // 50 MB por PDF
+    if (NL.storage && state.settings.autoSavePdfOffline !== false && !(meta && meta.fromCache)) {
+      if (state.currentArrayBuffer.byteLength <= AUTO_CACHE_MAX_BYTES) {
+        NL.storage.saveCachedPdf(hash, fileName, state.currentArrayBuffer).catch(function () {});
+      } else {
+        NL.showToast('PDF muito grande (>50 MB) para cache automático. Use "Salvar p/ Continuar" para guardar offline.', 'info', 5200);
+      }
     }
 
-    await onPdfReady();
+    await onPdfReady({ autoResume: Boolean(meta && meta.autoResume) });
     captureBookCoverThumbnail(hash, page1);
   }
 
@@ -275,7 +280,8 @@
         hash: hash,
         title: title || cached.fileName,
         fileSize: cached.size,
-        fromCache: true
+        fromCache: true,
+        autoResume: true
       });
     } catch (e) {
       NL.hideLoading();
@@ -392,7 +398,8 @@
     }
   }
 
-  async function onPdfReady() {
+  async function onPdfReady(options) {
+    const opts = options || {};
     dom.welcomeScreen.classList.add('hidden');
     dom.bookStage.classList.add('active');
     dom.controlBarWrapper.classList.remove('hidden');
@@ -451,7 +458,17 @@
       }
     }
 
-    state.currentPage = deepLinkPage >= 1 && deepLinkPage <= state.totalPages ? deepLinkPage : 1;
+    const savedPage = (saved && saved.page && saved.page > 1 && saved.page <= state.totalPages) ? saved.page : 0;
+    const shouldAutoResume = Boolean(opts.autoResume && !deepLinkPage && savedPage > 1);
+    const shouldPromptResume = Boolean(!opts.autoResume && !deepLinkPage && savedPage > 1);
+
+    if (deepLinkPage >= 1 && deepLinkPage <= state.totalPages) {
+      state.currentPage = deepLinkPage;
+    } else if (shouldAutoResume) {
+      state.currentPage = savedPage;
+    } else {
+      state.currentPage = 1;
+    }
 
     NL.adjustLayoutMode({ rebuildContinuous: false });
     await NL.updateStaticPages({ skipSave: true, scrollToCurrent: true });
@@ -461,13 +478,15 @@
 
     NL.hideLoading();
 
-    if (!deepLinkPage && saved && saved.page && saved.page > 1 && saved.page <= state.totalPages) {
-      dom.resumeMessage.textContent = 'Deseja continuar da página ' + saved.page + ' de ' + state.totalPages + '?';
+    if (shouldAutoResume) {
+      NL.showToast('Continuando de onde parou: página ' + savedPage + ' de ' + state.totalPages + '.', 'info', 2600);
+    } else if (shouldPromptResume) {
+      dom.resumeMessage.textContent = 'Deseja continuar da página ' + savedPage + ' de ' + state.totalPages + '?';
       dom.resumeDialog.classList.add('show');
 
       dom.btnResumeYes.onclick = function () {
         dom.resumeDialog.classList.remove('show');
-        NL.goToPage(saved.page);
+        NL.goToPage(savedPage);
       };
       dom.btnResumeNo.onclick = function () {
         dom.resumeDialog.classList.remove('show');
@@ -479,11 +498,27 @@
     if (NL.renderOutline) NL.renderOutline();
     if (NL.search && NL.search.detectScannedPdf) NL.search.detectScannedPdf();
     if (NL.collab && NL.collab.populateAuthorFilter) NL.collab.populateAuthorFilter();
-    NL.savePreferences();
+    // Evita sobrescrever a página salva enquanto o diálogo "Continuar Leitura?" aguarda resposta
+    if (!shouldPromptResume) {
+      await NL.savePreferences();
+    }
     NL.emit('doc:ready', { hash: state.currentFileHash, title: state.currentTitle, totalPages: state.totalPages });
   }
 
   async function goToWelcomeHome() {
+    // Salva progresso atual (e cópia offline se habilitado e <= 50 MB) antes de fechar o livro
+    if (state.pdfDoc && !state.isDemoBook) {
+      try {
+        await NL.savePreferences();
+        if (NL.storage && state.currentArrayBuffer && state.settings.autoSavePdfOffline !== false &&
+            state.currentArrayBuffer.byteLength <= 50 * 1024 * 1024) {
+          const existingCache = await NL.storage.getCachedPdf(state.currentFileHash);
+          if (!existingCache) {
+            await NL.storage.saveCachedPdf(state.currentFileHash, state.currentTitle, state.currentArrayBuffer);
+          }
+        }
+      } catch (e) {}
+    }
     await cleanupCurrentDocument();
     dom.bookStage.classList.remove('active');
     dom.controlBarWrapper.classList.add('hidden');
@@ -492,7 +527,7 @@
     document.body.classList.remove('focus-mode');
     if (dom.controlBarWrapper) dom.controlBarWrapper.style.removeProperty('opacity');
     if (NL.study && NL.study.renderLibrary) {
-      NL.study.renderLibrary();
+      await NL.study.renderLibrary();
     }
   }
 

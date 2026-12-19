@@ -137,20 +137,32 @@
     dailyGoalPages: 20,
     pomodoroFocusMin: 25,
     pomodoroBreakMin: 5,
-    autoSavePdfOffline: false,
+    autoSavePdfOffline: true,
+    autoSaveDefaultV2: true,
     hidePrivateNotes: false,
     ttsRate: 1.0
   };
 
+  function migrateSettings(rawValue) {
+    const merged = Object.assign({}, DEFAULT_SETTINGS, rawValue || {});
+    // Migração única: versões antigas gravavam autoSavePdfOffline=false por padrão,
+    // obrigando o usuário a re-selecionar o PDF toda vez ao voltar para a lista.
+    if (!rawValue || !rawValue.autoSaveDefaultV2) {
+      merged.autoSavePdfOffline = true;
+      merged.autoSaveDefaultV2 = true;
+    }
+    return merged;
+  }
+
   async function getSettings() {
     const rec = await idbGet(STORES.META, 'settings');
     if (rec && rec.value) {
-      return Object.assign({}, DEFAULT_SETTINGS, rec.value);
+      return migrateSettings(rec.value);
     }
     try {
       const raw = localStorage.getItem('nocturna_settings');
       if (raw) {
-        return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+        return migrateSettings(JSON.parse(raw));
       }
     } catch (e) {}
     return Object.assign({}, DEFAULT_SETTINGS);
@@ -158,7 +170,7 @@
 
   async function saveSettings(partial) {
     const current = await getSettings();
-    const merged = Object.assign({}, current, partial || {});
+    const merged = Object.assign({}, current, partial || {}, { autoSaveDefaultV2: true });
     try {
       localStorage.setItem('nocturna_settings', JSON.stringify(merged));
     } catch (e) {}
