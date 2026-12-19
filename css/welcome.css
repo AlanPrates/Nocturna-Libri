@@ -21,7 +21,8 @@
 
 .welcome-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
 }
 
 .brand-title {
@@ -47,6 +48,7 @@
 .book-drop-zone {
   width: 100%;
   max-width: 560px;
+  flex-shrink: 0;
   background: linear-gradient(145deg, #2d160e 0%, #1c0e09 100%);
   border: 1px solid rgba(207, 168, 99, 0.4);
   border-radius: 12px;
@@ -62,7 +64,7 @@
     inset 0 1px 1px rgba(255,255,255,0.1),
     inset 0 0 20px rgba(0,0,0,0.5);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -194,6 +196,7 @@
   text-align: center;
   gap: 8px;
   margin-top: 24px;
+  flex-shrink: 0;
   max-width: 820px;
   font-size: 0.82rem;
   color: var(--ui-text-dim);
